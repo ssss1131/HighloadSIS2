@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package catalog.v1;
+
+option java_multiple_files = true;
+option java_package = "com.ssss.catalog.api";
+
+service CatalogService {
+  rpc GetProduct (GetProductRequest) returns (ProductMessage);
+  rpc ListProducts (ListProductsRequest) returns (ListProductsResponse);
+
+  rpc CreateProduct (CreateProductRequest) returns (ProductMessage);
+}
+
+message ProductMessage {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string category = 4;
+  int64 price_cents = 5;
+  int32 stock = 6;
+}
+
+message GetProductRequest {
+  string id = 1;
+}
+
+message ListProductsRequest {
+  string category = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message ListProductsResponse {
+  repeated ProductMessage products = 1;
+}
+
+message CreateProductRequest {
+  string idempotency_key = 1;
+  string name = 2;
+  string description = 3;
+  string category = 4;
+  int64 price_cents = 5;
+  int32 stock = 6;
+}
