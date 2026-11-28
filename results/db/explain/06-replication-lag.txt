@@ -1,0 +1,3 @@
+replay_lag under load: 00:00:00.00419
+replay_lag under load: 00:00:00.009524
+replay_lag under load: 00:00:00.010452

@@ -1,0 +1,71 @@
+=== GetProduct ===
+PREPARE
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Index Scan using products_pkey on products  (cost=0.55..8.57 rows=1 width=147) (actual time=0.024..0.024 rows=1 loops=1)
+   Index Cond: (id = '521eda48-bd86-4990-bbec-4623eb7c970f'::text)
+   Buffers: shared hit=1 read=4
+ Planning:
+   Buffers: shared hit=21 read=3
+ Planning Time: 0.264 ms
+ Execution Time: 0.039 ms
+(7 rows)
+
+PREPARE
+=== list_category: category=cat_03, first page ===
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=2.66..48.02 rows=20 width=147) (actual time=0.183..0.185 rows=20 loops=1)
+   Buffers: shared hit=7 read=20
+   ->  Incremental Sort  (cost=2.66..172581.21 rows=76092 width=147) (actual time=0.182..0.183 rows=20 loops=1)
+         Sort Key: name, id
+         Presorted Key: name
+         Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 30kB  Peak Memory: 30kB
+         Buffers: shared hit=7 read=20
+         ->  Index Scan using idx_products_category on products  (cost=0.43..169157.07 rows=76092 width=147) (actual time=0.031..0.131 rows=21 loops=1)
+               Index Cond: (category = 'cat_03'::text)
+               Buffers: shared hit=4 read=20
+ Planning:
+   Buffers: shared hit=5
+ Planning Time: 0.136 ms
+ Execution Time: 0.218 ms
+(14 rows)
+
+=== list_all: no category, first page ===
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=77452.03..77454.36 rows=20 width=147) (actual time=152.403..154.972 rows=20 loops=1)
+   Buffers: shared hit=16237 read=29211
+   ->  Gather Merge  (cost=77452.03..275798.05 rows=1699990 width=147) (actual time=152.401..154.966 rows=20 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=16237 read=29211
+         ->  Sort  (cost=76452.01..78576.99 rows=849995 width=147) (actual time=149.763..149.765 rows=16 loops=3)
+               Sort Key: name, id
+               Sort Method: top-N heapsort  Memory: 34kB
+               Buffers: shared hit=16237 read=29211
+               Worker 0:  Sort Method: top-N heapsort  Memory: 32kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 33kB
+               ->  Parallel Seq Scan on products  (cost=0.00..53833.95 rows=849995 width=147) (actual time=0.010..67.457 rows=685728 loops=3)
+                     Buffers: shared hit=16123 read=29211
+ Planning Time: 0.055 ms
+ Execution Time: 155.015 ms
+(16 rows)
+
+=== list_deep: category=cat_00, page 2500 (OFFSET 50000) ===
+                                                                         QUERY PLAN                                                                          
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=36209.78..36224.26 rows=20 width=147) (actual time=92.405..92.413 rows=20 loops=1)
+   Buffers: shared hit=17512 read=32911
+   ->  Incremental Sort  (cost=1.12..208448.58 rows=287842 width=147) (actual time=0.464..91.368 rows=50020 loops=1)
+         Sort Key: name, id
+         Presorted Key: name
+         Full-sort Groups: 1564  Sort Method: quicksort  Average Memory: 33kB  Peak Memory: 33kB
+         Buffers: shared hit=17512 read=32911
+         ->  Index Scan using idx_products_category on products  (cost=0.43..195495.69 rows=287842 width=147) (actual time=0.351..82.104 rows=50021 loops=1)
+               Index Cond: (category = 'cat_00'::text)
+               Buffers: shared hit=17512 read=32911
+ Planning Time: 0.111 ms
+ Execution Time: 92.461 ms
+(12 rows)
+

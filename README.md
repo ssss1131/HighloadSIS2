@@ -1,6 +1,12 @@
-# SIS #2 – Catalog Service over gRPC
+# SIS #2 / SIS #3 – Catalog Service over gRPC + PostgreSQL tuning
 
 This is the Product Catalog service from SIS #1, implemented in Java with **gRPC**.
+
+> **SIS #3 (database tuning)** is on top of this: 2M products, indexes checked with `EXPLAIN ANALYZE`,
+> keyset pagination, partitioning, a read replica, connection pooling and PgBouncer,
+> with before/after p95/p99 for every step. Full report: **[results/db-tuning.md](results/db-tuning.md)**.
+
+SIS #2 part:
 
 Requirements covered:
 - **idempotency** for writes
@@ -8,7 +14,7 @@ Requirements covered:
 - **retries**
 - latency and payload measurements against a **REST/JSON** baseline
 
-I didn't build the whole SIS #1 architecture. Kafka, Elasticsearch, the DB replica and the CDN are left out because they're not related to the protocol part. The service only uses **PostgreSQL** (storage) and **Redis** (cache), both running in Docker.
+I didn't build the whole SIS #1 architecture. Kafka, Elasticsearch and the CDN are left out because they're not related to the protocol part. The service uses **PostgreSQL** (storage; a read replica and PgBouncer were added in SIS #3) and **Redis** (cache), all running in Docker.
 
 ## Project structure
 
@@ -16,7 +22,11 @@ I didn't build the whole SIS #1 architecture. Kafka, Elasticsearch, the DB repli
 catalog-api/      catalog.proto – the contract shared by server and client
 catalog-server/   the service itself (gRPC on :9090 + REST on :8080), runs in Docker
 catalog-client/   gRPC/REST clients with timeouts + retries, demo, benchmark, tests
-load-tests/k6/    load tests with k6
+load-tests/k6/    load tests with k6 (db.js – database benchmark for SIS #3)
+db/init/          schema, test data (2M products), indexes – run by postgres on first start
+db/replica/       start script of the read replica
+db/explain.sql    EXPLAIN ANALYZE of the server's queries
+results/          benchmark results (results/db/ – SIS #3)
 docker-compose.yml
 ```
 
@@ -41,7 +51,7 @@ Both APIs call the same `CatalogService`, so the benchmark compares only the pro
 | Operation | gRPC | REST |
 |---|---|---|
 | Get product | `GetProduct` | `GET /api/products/{id}` |
-| List by category | `ListProducts` | `GET /api/products?category=books&page=0&size=20` |
+| List by category | `ListProducts` | `GET /api/products?category=cat_00&size=20&pageToken=...` |
 | Create product | `CreateProduct` | `POST /api/products` |
 
 The Java classes for gRPC are **generated** from `catalog-api/src/main/proto/catalog.proto` during `mvn package` (they end up in `catalog-api/target/generated-sources`). That's why you won't find them in `src`.
@@ -93,7 +103,7 @@ You need **JDK 21+**, **Maven** and **Docker Desktop** running.
 # 1. build everything (generates gRPC classes from proto, builds both jars)
 mvn clean package
 
-# 2. start postgres + redis + server
+# 2. start postgres (generates 2M products, ~1.5 min) + replica + pgbouncer + redis + server
 docker compose up -d --build --wait
 
 # 3. demo: idempotency, timeouts, retries
@@ -117,7 +127,7 @@ If k6 is installed locally, use `k6 run ...` instead of `docker compose run --rm
 
 Quick manual check:
 ```bash
-curl "http://localhost:8080/api/products?category=books&size=2"
+curl "http://localhost:8080/api/products?category=cat_00&size=2"
 ```
 For gRPC you can use Postman (New → gRPC → `localhost:9090` → server reflection) or `grpcurl`.
 

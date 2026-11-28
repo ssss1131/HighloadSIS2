@@ -1,0 +1,65 @@
+=== GetProduct ===
+PREPARE
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Index Scan using products_pkey on products  (cost=0.55..8.57 rows=1 width=147) (actual time=0.043..0.044 rows=1 loops=1)
+   Index Cond: (id = 'effbd88c-645b-4158-9402-ae35b1df2484'::text)
+   Buffers: shared hit=4 read=1
+ Planning:
+   Buffers: shared hit=10 read=8
+ Planning Time: 0.228 ms
+ Execution Time: 0.060 ms
+(7 rows)
+
+PREPARE
+PREPARE
+=== list_category: category=cat_03, first page ===
+                                                                        QUERY PLAN                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.55..44.17 rows=20 width=147) (actual time=0.053..0.164 rows=20 loops=1)
+   Buffers: shared hit=4 read=20
+   ->  Index Scan using idx_products_category_name_id on products  (cost=0.55..175001.67 rows=80251 width=147) (actual time=0.052..0.161 rows=20 loops=1)
+         Index Cond: (category = 'cat_03'::text)
+         Buffers: shared hit=4 read=20
+ Planning:
+   Buffers: shared hit=4 read=1
+ Planning Time: 0.183 ms
+ Execution Time: 0.262 ms
+(9 rows)
+
+=== list_all: no category, first page ===
+                                                                    QUERY PLAN                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..3.27 rows=20 width=147) (actual time=0.039..0.123 rows=20 loops=1)
+   Buffers: shared hit=3 read=20
+   ->  Index Scan using idx_products_name_id on products  (cost=0.43..290012.36 rows=2038563 width=147) (actual time=0.038..0.120 rows=20 loops=1)
+         Buffers: shared hit=3 read=20
+ Planning Time: 0.069 ms
+ Execution Time: 0.137 ms
+(6 rows)
+
+=== list_deep: category=cat_00, page 2500 (OFFSET 50000) ===
+                                                                           QUERY PLAN                                                                           
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=34452.52..34466.30 rows=20 width=147) (actual time=125.661..125.699 rows=20 loops=1)
+   Buffers: shared hit=12957 read=37587 written=15757
+   ->  Index Scan using idx_products_category_name_id on products  (cost=0.55..198524.49 rows=288117 width=147) (actual time=0.026..124.096 rows=50020 loops=1)
+         Index Cond: (category = 'cat_00'::text)
+         Buffers: shared hit=12957 read=37587 written=15757
+ Planning Time: 0.079 ms
+ Execution Time: 125.739 ms
+(7 rows)
+
+=== list_deep with keyset: category=cat_00, row 50 000 ===
+PREPARE
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.55..17.07 rows=20 width=147) (actual time=0.020..0.039 rows=20 loops=1)
+   Buffers: shared hit=24 read=1
+   ->  Index Scan using idx_products_category_name_id on products  (cost=0.55..196059.07 rows=237457 width=147) (actual time=0.020..0.038 rows=20 loops=1)
+         Index Cond: ((category = 'cat_00'::text) AND (ROW(name, id) > ROW('Product 2d0ce43af6'::text, '6bf5d517-f1c4-47e4-a839-c98c876b7201'::text)))
+         Buffers: shared hit=24 read=1
+ Planning Time: 0.086 ms
+ Execution Time: 0.102 ms
+(7 rows)
+

@@ -6,6 +6,7 @@ import com.ssss.catalog.server.exception.NotFoundException;
 import com.ssss.catalog.server.exception.UnavailableException;
 import com.ssss.catalog.server.exception.ValidationException;
 import com.ssss.catalog.server.model.NewProduct;
+import com.ssss.catalog.server.model.ProductPage;
 import com.ssss.catalog.server.service.CatalogService;
 import com.ssss.catalog.server.service.SimulatedFault;
 import com.sun.net.httpserver.HttpExchange;
@@ -24,14 +25,16 @@ import java.util.concurrent.Executors;
 public class RestServer {
     private static final String IDEMPOTENCY_KEY_HEADER = "Idempotency-Key";
     private static final String PATH = "/api/products";
+    private static final String NEXT_PAGE_TOKEN_HEADER = "X-Next-Page-Token";
 
     private final HttpServer server;
-    private final ExecutorService executor = Executors.newFixedThreadPool(32);
+    private final ExecutorService executor;
     private final CatalogService catalogService;
     private final ObjectMapper mapper = new ObjectMapper();
 
-    public RestServer(int port, CatalogService catalogService) throws IOException {
+    public RestServer(int port, int threads, CatalogService catalogService) throws IOException {
         this.catalogService = catalogService;
+        this.executor = Executors.newFixedThreadPool(threads);
         // without TCP_NODELAY small responses get +40-50 ms (Nagle + delayed ACK)
         System.setProperty("sun.net.httpserver.nodelay", "true");
         this.server = HttpServer.create(new InetSocketAddress(port), 0);
@@ -58,10 +61,14 @@ public class RestServer {
 
             } else if (method.equals("GET")) {
                 Map<String, String> params = parseQuery(exchange.getRequestURI().getRawQuery());
-                sendJson(exchange, 200, catalogService.listProducts(
+                ProductPage page = catalogService.listProducts(
                         params.getOrDefault("category", ""),
                         Integer.parseInt(params.getOrDefault("page", "0")),
-                        Integer.parseInt(params.getOrDefault("size", "20"))));
+                        Integer.parseInt(params.getOrDefault("size", "20")),
+                        params.getOrDefault("pageToken", ""));
+                // the body stays a JSON array (as in SIS #2), the cursor goes in a header
+                exchange.getResponseHeaders().set(NEXT_PAGE_TOKEN_HEADER, page.nextPageToken());
+                sendJson(exchange, 200, page.products());
 
             } else if (method.equals("POST") && id.isEmpty()) {
                 NewProduct newProduct = mapper.readValue(exchange.getRequestBody(), NewProduct.class);

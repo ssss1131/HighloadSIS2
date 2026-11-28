@@ -12,12 +12,11 @@ import com.ssss.catalog.server.exception.NotFoundException;
 import com.ssss.catalog.server.exception.UnavailableException;
 import com.ssss.catalog.server.exception.ValidationException;
 import com.ssss.catalog.server.model.Product;
+import com.ssss.catalog.server.model.ProductPage;
 import com.ssss.catalog.server.service.CatalogService;
 import com.ssss.catalog.server.service.SimulatedFault;
 import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
-
-import java.util.List;
 
 public class CatalogGrpcService extends CatalogServiceGrpc.CatalogServiceImplBase {
     private final CatalogService catalogService;
@@ -40,10 +39,11 @@ public class CatalogGrpcService extends CatalogServiceGrpc.CatalogServiceImplBas
     @Override
     public void listProducts(ListProductsRequest request, StreamObserver<ListProductsResponse> responseObserver) {
         try {
-            List<Product> products = catalogService.listProducts(
-                    request.getCategory(), request.getPage(), request.getPageSize());
-            ListProductsResponse.Builder response = ListProductsResponse.newBuilder();
-            products.forEach(p -> response.addProducts(ProtoMapper.toMessage(p)));
+            ProductPage page = catalogService.listProducts(
+                    request.getCategory(), request.getPage(), request.getPageSize(), request.getPageToken());
+            ListProductsResponse.Builder response = ListProductsResponse.newBuilder()
+                    .setNextPageToken(page.nextPageToken());
+            page.products().forEach(p -> response.addProducts(ProtoMapper.toMessage(p)));
             responseObserver.onNext(response.build());
             responseObserver.onCompleted();
         } catch (Exception e) {

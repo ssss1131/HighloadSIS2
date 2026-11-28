@@ -13,13 +13,18 @@ public class ProductCache {
     private static final int TTL_SECONDS = 300;
 
     private final JedisPool pool;
+    private final boolean enabled;
     private final ObjectMapper mapper = new ObjectMapper();
 
-    public ProductCache(JedisPool pool) {
+    public ProductCache(JedisPool pool, boolean enabled) {
         this.pool = pool;
+        this.enabled = enabled;
     }
 
     public Optional<Product> get(String id) {
+        if (!enabled) {
+            return Optional.empty();
+        }
         try (Jedis jedis = pool.getResource()) {
             String json = jedis.get(key(id));
             return json == null ? Optional.empty() : Optional.of(mapper.readValue(json, Product.class));
@@ -29,6 +34,9 @@ public class ProductCache {
     }
 
     public void put(Product product) {
+        if (!enabled) {
+            return;
+        }
         try (Jedis jedis = pool.getResource()) {
             jedis.setex(key(product.id()), TTL_SECONDS, mapper.writeValueAsString(product));
         } catch (JedisException | JsonProcessingException e) {

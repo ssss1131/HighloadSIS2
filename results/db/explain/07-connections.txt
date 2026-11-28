@@ -1,0 +1,2 @@
+07-pool-80-direct: postgres connections from the app = 82
+07-pool-80-pgbouncer: postgres connections from the app = 21

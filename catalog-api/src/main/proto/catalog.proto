@@ -27,12 +27,14 @@ message GetProductRequest {
 
 message ListProductsRequest {
   string category = 1;
-  int32 page = 2;
+  int32 page = 2;       // OFFSET pagination (old, slow on deep pages)
   int32 page_size = 3;
+  string page_token = 4; // keyset pagination: next_page_token from the previous response
 }
 
 message ListProductsResponse {
   repeated ProductMessage products = 1;
+  string next_page_token = 2; // empty when there are no more pages
 }
 
 message CreateProductRequest {

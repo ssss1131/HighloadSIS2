@@ -2,7 +2,7 @@ package com.ssss.catalog.server;
 
 import com.ssss.catalog.server.grpc.CatalogGrpcService;
 import com.ssss.catalog.server.grpc.SimulatedFaultInterceptor;
-import com.ssss.catalog.server.model.NewProduct;
+import com.ssss.catalog.server.repository.PartitionMaintenance;
 import com.ssss.catalog.server.repository.ProductCache;
 import com.ssss.catalog.server.repository.ProductRepository;
 import com.ssss.catalog.server.rest.RestServer;
@@ -17,34 +17,29 @@ import io.grpc.protobuf.services.ProtoReflectionServiceV1;
 import redis.clients.jedis.JedisPool;
 import redis.clients.jedis.JedisPoolConfig;
 
-import java.util.List;
-import java.util.Random;
-import java.util.UUID;
-
 public class ServerApplication {
     public static void main(String[] args) throws Exception {
         int grpcPort = Integer.parseInt(env("GRPC_PORT", "9090"));
         int restPort = Integer.parseInt(env("REST_PORT", "8080"));
         boolean chaosEnabled = Boolean.parseBoolean(env("CHAOS_ENABLED", "false"));
+        boolean cacheEnabled = Boolean.parseBoolean(env("CACHE_ENABLED", "true"));
 
-        HikariConfig dbConfig = new HikariConfig();
-        dbConfig.setJdbcUrl(env("DB_URL", "jdbc:postgresql://localhost:5433/catalog"));
-        dbConfig.setUsername(env("DB_USER", "catalog"));
-        dbConfig.setPassword(env("DB_PASSWORD", "catalog"));
-        dbConfig.setMaximumPoolSize(20);
-        dbConfig.setConnectionTimeout(2_000);
-        dbConfig.setConnectionInitSql("SET statement_timeout = 2000");
-        HikariDataSource dataSource = new HikariDataSource(dbConfig);
+        String primaryUrl = env("DB_URL", "jdbc:postgresql://localhost:5433/catalog");
+        String readUrl = env("DB_READ_URL", primaryUrl);
+        HikariDataSource dataSource = pool("primary", primaryUrl);
+        // reads (GetProduct, ListProducts) go to the read replica, writes to the primary
+        HikariDataSource readDataSource = readUrl.equals(primaryUrl) ? dataSource : pool("replica", readUrl);
 
         JedisPool jedisPool = new JedisPool(new JedisPoolConfig(),
                 env("REDIS_HOST", "localhost"), Integer.parseInt(env("REDIS_PORT", "6379")),
                 500);
 
-        ProductRepository repository = new ProductRepository(dataSource);
-        repository.createTablesIfNotExist();
-        seedIfNeeded(repository, Integer.parseInt(env("SEED_PRODUCTS", "1000")));
-
-        CatalogService catalogService = new CatalogService(repository, new ProductCache(jedisPool), chaosEnabled);
+        // tables and test data are created by db/init/*.sql when the postgres container starts
+        ProductRepository repository = new ProductRepository(dataSource, readDataSource);
+        PartitionMaintenance partitions = new PartitionMaintenance(dataSource,
+                Integer.parseInt(env("KEY_RETENTION_DAYS", "7")));
+        partitions.start();
+        CatalogService catalogService = new CatalogService(repository, new ProductCache(jedisPool, cacheEnabled), chaosEnabled);
 
         Server grpcServer = Grpc.newServerBuilderForPort(grpcPort, InsecureServerCredentials.create())
                 .addService(ServerInterceptors.intercept(new CatalogGrpcService(catalogService),
@@ -53,32 +48,33 @@ public class ServerApplication {
                 .build()
                 .start();
 
-        RestServer restServer = new RestServer(restPort, catalogService);
+        RestServer restServer = new RestServer(restPort, Integer.parseInt(env("HTTP_THREADS", "32")), catalogService);
         restServer.start();
 
-        System.out.printf("Catalog server started: gRPC :%d, REST :%d, chaos=%s%n", grpcPort, restPort, chaosEnabled);
+        System.out.printf("Catalog server started: gRPC :%d, REST :%d, chaos=%s, cache=%s, reads from %s%n",
+                grpcPort, restPort, chaosEnabled, cacheEnabled, readUrl);
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            partitions.stop();
             grpcServer.shutdown();
             restServer.stop();
             jedisPool.close();
+            readDataSource.close();
             dataSource.close();
         }));
         grpcServer.awaitTermination();
     }
 
-    private static void seedIfNeeded(ProductRepository repository, int count) {
-        List<String> categories = List.of("electronics", "books", "clothing", "home", "sports", "toys");
-        Random random = new Random();
-        for (int i = repository.count(); i < count; i++) {
-            NewProduct product = new NewProduct(
-                    "Product " + i,
-                    "High quality item for everyday use. Free delivery and 2 years warranty.",
-                    categories.get(random.nextInt(categories.size())),
-                    500 + random.nextInt(100_000),
-                    random.nextInt(500));
-            repository.createIdempotent(UUID.randomUUID().toString(), product.toString(), product);
-        }
+    private static HikariDataSource pool(String name, String url) {
+        HikariConfig config = new HikariConfig();
+        config.setPoolName(name);
+        config.setJdbcUrl(url);
+        config.setUsername(env("DB_USER", "catalog"));
+        config.setPassword(env("DB_PASSWORD", "catalog"));
+        config.setMaximumPoolSize(Integer.parseInt(env("DB_POOL_SIZE", "20")));
+        config.setConnectionTimeout(2_000);
+        // statement_timeout (2 s) is set on the DB role, see db/init/03-indexes.sql
+        return new HikariDataSource(config);
     }
 
     private static String env(String name, String defaultValue) {
