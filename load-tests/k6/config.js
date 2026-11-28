@@ -6,7 +6,7 @@ export const GRPC_ADDR = __ENV.GRPC_ADDR || 'localhost:9090';
 const VUS = Number(__ENV.VUS || 10);
 const DURATION = __ENV.DURATION || '20s';
 
-export const CATEGORIES = ['electronics', 'books', 'clothing', 'home', 'sports', 'toys'];
+export const CATEGORIES = ['cat_00', 'cat_01', 'cat_02', 'cat_03', 'cat_04', 'cat_05'];
 
 export function buildOptions(metricName) {
     const seconds = parseInt(DURATION, 10);

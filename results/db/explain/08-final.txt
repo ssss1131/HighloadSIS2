@@ -1,0 +1,152 @@
+=== GetProduct ===
+PREPARE
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Index Scan using products_pkey on products  (cost=0.43..8.45 rows=1 width=126) (actual time=0.042..0.043 rows=1 loops=1)
+   Index Cond: (id = '8b6ca3d7-7b6b-4c91-a7ad-99d63afeeebd'::uuid)
+   Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=10 read=5
+ Planning Time: 0.321 ms
+ Execution Time: 0.079 ms
+(7 rows)
+
+PREPARE
+PREPARE
+=== list_category: category=cat_03, first page ===
+                                                                        QUERY PLAN                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..43.26 rows=20 width=126) (actual time=0.080..0.223 rows=20 loops=1)
+   Buffers: shared hit=6 read=17
+   ->  Index Scan using idx_products_category_name_id on products  (cost=0.43..159465.94 rows=74466 width=126) (actual time=0.079..0.220 rows=20 loops=1)
+         Index Cond: (category = 'cat_03'::text)
+         Buffers: shared hit=6 read=17
+ Planning:
+   Buffers: shared hit=13 read=4
+ Planning Time: 0.280 ms
+ Execution Time: 0.257 ms
+(9 rows)
+
+=== list_all: no category, first page ===
+                                                                    QUERY PLAN                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..2.95 rows=20 width=126) (actual time=0.038..0.142 rows=20 loops=1)
+   Buffers: shared hit=6 read=17
+   ->  Index Scan using idx_products_name_id on products  (cost=0.43..252035.64 rows=1999989 width=126) (actual time=0.037..0.140 rows=20 loops=1)
+         Buffers: shared hit=6 read=17
+ Planning Time: 0.096 ms
+ Execution Time: 0.155 ms
+(6 rows)
+
+=== list_deep: category=cat_00, page 2500 (OFFSET 50000) ===
+                                                                           QUERY PLAN                                                                           
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=31444.81..31457.39 rows=20 width=126) (actual time=200.994..201.031 rows=20 loops=1)
+   Buffers: shared hit=16822 read=33610 written=15487
+   ->  Index Scan using idx_products_category_name_id on products  (cost=0.43..177639.19 rows=282465 width=126) (actual time=0.035..199.104 rows=50020 loops=1)
+         Index Cond: (category = 'cat_00'::text)
+         Buffers: shared hit=16822 read=33610 written=15487
+ Planning Time: 0.077 ms
+ Execution Time: 201.084 ms
+(7 rows)
+
+=== list_deep with keyset: category=cat_00, row 50 000 ===
+PREPARE
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..15.53 rows=20 width=126) (actual time=0.027..0.072 rows=20 loops=1)
+   Buffers: shared hit=6 read=17
+   ->  Index Scan using idx_products_category_name_id on products  (cost=0.43..175659.15 rows=232598 width=126) (actual time=0.026..0.070 rows=20 loops=1)
+         Index Cond: ((category = 'cat_00'::text) AND (ROW(name, id) > ROW('Product 2d36ffd96f'::text, '50ddc5a9-d9ac-4bb4-983c-98060e03619b'::uuid)))
+         Buffers: shared hit=6 read=17
+ Planning Time: 0.126 ms
+ Execution Time: 0.191 ms
+(7 rows)
+
+=== Idempotency key lookup (CreateProduct) ===
+--- without the date filter: all partitions are checked ---
+PREPARE
+                                                                                QUERY PLAN                                                                                 
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=0.84..160.43 rows=11 width=138) (actual time=0.267..0.295 rows=1 loops=1)
+   Buffers: shared hit=2 read=27 dirtied=1
+   ->  Append  (cost=0.42..67.54 rows=11 width=28) (actual time=0.233..0.260 rows=1 loops=1)
+         Buffers: shared hit=1 read=24
+         ->  Index Scan using idempotency_keys_20261121_pkey on idempotency_keys_20261121 k_1  (cost=0.42..8.44 rows=1 width=21) (actual time=0.028..0.028 rows=0 loops=1)
+               Index Cond: (idempotency_key = 'k6-25-7474-1795849382451-0.5541290825411169'::text)
+               Buffers: shared read=3
+         ->  Index Scan using idempotency_keys_20261122_pkey on idempotency_keys_20261122 k_2  (cost=0.42..8.44 rows=1 width=21) (actual time=0.047..0.047 rows=0 loops=1)
+               Index Cond: (idempotency_key = 'k6-25-7474-1795849382451-0.5541290825411169'::text)
+               Buffers: shared read=3
+         ->  Index Scan using idempotency_keys_20261123_pkey on idempotency_keys_20261123 k_3  (cost=0.42..8.44 rows=1 width=21) (actual time=0.026..0.026 rows=0 loops=1)
+               Index Cond: (idempotency_key = 'k6-25-7474-1795849382451-0.5541290825411169'::text)
+               Buffers: shared read=3
+         ->  Index Scan using idempotency_keys_20261124_pkey on idempotency_keys_20261124 k_4  (cost=0.42..8.44 rows=1 width=21) (actual time=0.026..0.027 rows=0 loops=1)
+               Index Cond: (idempotency_key = 'k6-25-7474-1795849382451-0.5541290825411169'::text)
+               Buffers: shared read=3
+         ->  Index Scan using idempotency_keys_20261125_pkey on idempotency_keys_20261125 k_5  (cost=0.42..8.44 rows=1 width=21) (actual time=0.021..0.021 rows=0 loops=1)
+               Index Cond: (idempotency_key = 'k6-25-7474-1795849382451-0.5541290825411169'::text)
+               Buffers: shared read=3
+         ->  Index Scan using idempotency_keys_20261126_pkey on idempotency_keys_20261126 k_6  (cost=0.42..8.44 rows=1 width=21) (actual time=0.028..0.028 rows=0 loops=1)
+               Index Cond: (idempotency_key = 'k6-25-7474-1795849382451-0.5541290825411169'::text)
+               Buffers: shared read=3
+         ->  Index Scan using idempotency_keys_20261127_pkey on idempotency_keys_20261127 k_7  (cost=0.42..8.44 rows=1 width=21) (actual time=0.025..0.025 rows=0 loops=1)
+               Index Cond: (idempotency_key = 'k6-25-7474-1795849382451-0.5541290825411169'::text)
+               Buffers: shared read=3
+         ->  Index Scan using idempotency_keys_20261128_pkey on idempotency_keys_20261128 k_8  (cost=0.42..8.44 rows=1 width=21) (actual time=0.029..0.029 rows=1 loops=1)
+               Index Cond: (idempotency_key = 'k6-25-7474-1795849382451-0.5541290825411169'::text)
+               Buffers: shared hit=1 read=3
+         ->  Seq Scan on idempotency_keys_20261129 k_9  (cost=0.00..0.00 rows=1 width=48) (actual time=0.009..0.010 rows=0 loops=1)
+               Filter: (idempotency_key = 'k6-25-7474-1795849382451-0.5541290825411169'::text)
+         ->  Seq Scan on idempotency_keys_20261130 k_10  (cost=0.00..0.00 rows=1 width=48) (actual time=0.012..0.012 rows=0 loops=1)
+               Filter: (idempotency_key = 'k6-25-7474-1795849382451-0.5541290825411169'::text)
+         ->  Seq Scan on idempotency_keys_20261201 k_11  (cost=0.00..0.00 rows=1 width=48) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (idempotency_key = 'k6-25-7474-1795849382451-0.5541290825411169'::text)
+   ->  Index Scan using products_pkey on products p  (cost=0.43..8.45 rows=1 width=126) (actual time=0.031..0.031 rows=1 loops=1)
+         Index Cond: (id = k.product_id)
+         Buffers: shared hit=1 read=3 dirtied=1
+ Planning:
+   Buffers: shared hit=98 read=16
+ Planning Time: 2.650 ms
+ Execution Time: 0.476 ms
+(41 rows)
+
+--- as the server does it: only the last 24 hours ---
+PREPARE
+                                                                                     QUERY PLAN                                                                                     
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Append  (cost=0.42..67.62 rows=11 width=28) (actual time=0.065..0.076 rows=1 loops=1)
+   Buffers: shared hit=7
+   Subplans Removed: 6
+   ->  Index Scan using idempotency_keys_20261127_pkey on idempotency_keys_20261127 idempotency_keys_1  (cost=0.42..8.45 rows=1 width=21) (actual time=0.035..0.035 rows=0 loops=1)
+         Index Cond: ((idempotency_key = 'k6-25-7474-1795849382451-0.5541290825411169'::text) AND (created_at >= ((now() AT TIME ZONE 'UTC'::text) - '24:00:00'::interval)))
+         Buffers: shared hit=3
+   ->  Index Scan using idempotency_keys_20261128_pkey on idempotency_keys_20261128 idempotency_keys_2  (cost=0.42..8.45 rows=1 width=21) (actual time=0.029..0.030 rows=1 loops=1)
+         Index Cond: ((idempotency_key = 'k6-25-7474-1795849382451-0.5541290825411169'::text) AND (created_at >= ((now() AT TIME ZONE 'UTC'::text) - '24:00:00'::interval)))
+         Buffers: shared hit=4
+   ->  Seq Scan on idempotency_keys_20261129 idempotency_keys_3  (cost=0.00..0.00 rows=1 width=48) (actual time=0.005..0.005 rows=0 loops=1)
+         Filter: ((idempotency_key = 'k6-25-7474-1795849382451-0.5541290825411169'::text) AND (created_at >= ((now() AT TIME ZONE 'UTC'::text) - '24:00:00'::interval)))
+   ->  Seq Scan on idempotency_keys_20261130 idempotency_keys_4  (cost=0.00..0.00 rows=1 width=48) (actual time=0.001..0.001 rows=0 loops=1)
+         Filter: ((idempotency_key = 'k6-25-7474-1795849382451-0.5541290825411169'::text) AND (created_at >= ((now() AT TIME ZONE 'UTC'::text) - '24:00:00'::interval)))
+   ->  Seq Scan on idempotency_keys_20261201 idempotency_keys_5  (cost=0.00..0.00 rows=1 width=48) (actual time=0.004..0.004 rows=0 loops=1)
+         Filter: ((idempotency_key = 'k6-25-7474-1795849382451-0.5541290825411169'::text) AND (created_at >= ((now() AT TIME ZONE 'UTC'::text) - '24:00:00'::interval)))
+ Planning:
+   Buffers: shared hit=10
+ Planning Time: 0.701 ms
+ Execution Time: 0.268 ms
+(19 rows)
+
+=== Table and index sizes ===
+             name              |  size  
+-------------------------------+--------
+ products                      | 319 MB
+ idx_products_category_name_id | 132 MB
+ idx_products_name_id          | 115 MB
+ products_pkey                 | 77 MB
+(4 rows)
+
+ key_partitions | keys_total_size 
+----------------+-----------------
+             11 | 99 MB
+(1 row)
+

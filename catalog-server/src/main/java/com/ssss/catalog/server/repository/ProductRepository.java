@@ -9,7 +9,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -21,44 +20,32 @@ public class ProductRepository {
     public record CreateResult(Product product, boolean created) {
     }
 
-    private final DataSource dataSource;
+    private final DataSource dataSource;     // primary: writes and reads that must see the latest data
+    private final DataSource readDataSource; // read replica: may be a few ms behind the primary
 
-    public ProductRepository(DataSource dataSource) {
+    public ProductRepository(DataSource dataSource, DataSource readDataSource) {
         this.dataSource = dataSource;
-    }
-
-    public void createTablesIfNotExist() {
-        String sql = """
-                CREATE TABLE IF NOT EXISTS products (
-                    id          TEXT PRIMARY KEY,
-                    name        TEXT   NOT NULL,
-                    description TEXT   NOT NULL,
-                    category    TEXT   NOT NULL,
-                    price_cents BIGINT NOT NULL,
-                    stock       INT    NOT NULL
-                );
-                CREATE INDEX IF NOT EXISTS idx_products_category ON products (category, name);
-
-                CREATE TABLE IF NOT EXISTS idempotency_keys (
-                    idempotency_key TEXT PRIMARY KEY,
-                    request         TEXT NOT NULL,
-                    product_id      TEXT NOT NULL REFERENCES products (id),
-                    created_at      TIMESTAMP NOT NULL DEFAULT now()
-                );
-                """;
-        try (Connection connection = dataSource.getConnection();
-             Statement statement = connection.createStatement()) {
-            statement.execute(sql);
-        } catch (SQLException e) {
-            throw new RuntimeException("Cannot create tables", e);
-        }
+        this.readDataSource = readDataSource;
     }
 
     public Optional<Product> findById(String id) {
+        return findById(id, readDataSource);
+    }
+
+    /** For read-your-writes: a product created a moment ago may not be on the replica yet. */
+    public Optional<Product> findByIdOnPrimary(String id) {
+        return findById(id, dataSource);
+    }
+
+    private Optional<Product> findById(String id, DataSource source) {
+        Optional<UUID> uuid = parseUuid(id);
+        if (uuid.isEmpty()) {
+            return Optional.empty(); // not a uuid -> such product can't exist
+        }
         String sql = "SELECT * FROM products WHERE id = ?";
-        try (Connection connection = dataSource.getConnection();
+        try (Connection connection = source.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, id);
+            statement.setObject(1, uuid.get());
             try (ResultSet rs = statement.executeQuery()) {
                 return rs.next() ? Optional.of(mapRow(rs)) : Optional.empty();
             }
@@ -67,19 +54,47 @@ public class ProductRepository {
         }
     }
 
+    /** Old OFFSET pagination: postgres reads and throws away page * pageSize rows. */
     public List<Product> findByCategory(String category, int page, int pageSize) {
-        String sql = """
-                SELECT * FROM products
-                WHERE (? = '' OR category = ?)
-                ORDER BY name, id
-                LIMIT ? OFFSET ?
-                """;
-        try (Connection connection = dataSource.getConnection();
+        boolean all = category.isEmpty();
+        String sql = all
+                ? "SELECT * FROM products ORDER BY name, id LIMIT ? OFFSET ?"
+                : "SELECT * FROM products WHERE category = ? ORDER BY name, id LIMIT ? OFFSET ?";
+        return query(sql, statement -> {
+            int i = 1;
+            if (!all) {
+                statement.setString(i++, category);
+            }
+            statement.setInt(i++, pageSize);
+            statement.setInt(i, page * pageSize);
+        });
+    }
+
+    /** Keyset pagination: jumps in the index right after the last row of the previous page. */
+    public List<Product> findByCategoryAfter(String category, PageToken after, int pageSize) {
+        boolean all = category.isEmpty();
+        String sql = all
+                ? "SELECT * FROM products WHERE (name, id) > (?, ?) ORDER BY name, id LIMIT ?"
+                : "SELECT * FROM products WHERE category = ? AND (name, id) > (?, ?) ORDER BY name, id LIMIT ?";
+        return query(sql, statement -> {
+            int i = 1;
+            if (!all) {
+                statement.setString(i++, category);
+            }
+            statement.setString(i++, after.name());
+            statement.setObject(i++, after.id());
+            statement.setInt(i, pageSize);
+        });
+    }
+
+    private interface Params {
+        void set(PreparedStatement statement) throws SQLException;
+    }
+
+    private List<Product> query(String sql, Params params) {
+        try (Connection connection = readDataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, category);
-            statement.setString(2, category);
-            statement.setInt(3, pageSize);
-            statement.setInt(4, page * pageSize);
+            params.set(statement);
             List<Product> result = new ArrayList<>();
             try (ResultSet rs = statement.executeQuery()) {
                 while (rs.next()) {
@@ -92,21 +107,14 @@ public class ProductRepository {
         }
     }
 
-    public int count() {
-        try (Connection connection = dataSource.getConnection();
-             Statement statement = connection.createStatement();
-             ResultSet rs = statement.executeQuery("SELECT count(*) FROM products")) {
-            rs.next();
-            return rs.getInt(1);
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
     public CreateResult createIdempotent(String idempotencyKey, String request, NewProduct newProduct) {
         try (Connection connection = dataSource.getConnection()) {
             connection.setAutoCommit(false);
             try {
+                // The primary key is (idempotency_key, created_at) because of partitioning, so two parallel
+                // requests with the same key would not hit a unique violation. This lock (held until commit)
+                // makes requests with the same key wait for each other.
+                lockKey(connection, idempotencyKey);
                 Optional<Product> alreadyCreated = findByIdempotencyKey(connection, idempotencyKey, request);
                 if (alreadyCreated.isPresent()) {
                     connection.commit();
@@ -130,12 +138,25 @@ public class ProductRepository {
         }
     }
 
+    private static void lockKey(Connection connection, String key) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement("SELECT pg_advisory_xact_lock(hashtext(?))")) {
+            statement.setString(1, key);
+            statement.execute();
+        }
+    }
+
     private Optional<Product> findByIdempotencyKey(Connection connection, String key, String request) throws SQLException {
+        // No JOIN with products here: planning a JOIN over a partitioned table costs ~1 ms of CPU on every call.
+        // Almost always the key is new and nothing is found, so the product is read only for a real retry.
+        // Only keys from the last 24 hours are checked, so postgres skips older day partitions.
+        // The time is computed in SQL (not passed as a parameter): then the plan does not depend on parameters,
+        // postgres caches it once and skips the partitions at execution time ("Subplans Removed" in EXPLAIN).
+        // With the time as a parameter it re-planned the query on every call, which cost ~40% of create RPS.
         String sql = """
-                SELECT k.request, p.*
-                FROM idempotency_keys k JOIN products p ON p.id = k.product_id
-                WHERE k.idempotency_key = ?
+                SELECT request, product_id FROM idempotency_keys
+                WHERE idempotency_key = ? AND created_at >= (now() AT TIME ZONE 'UTC') - interval '24 hours'
                 """;
+        UUID productId;
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, key);
             try (ResultSet rs = statement.executeQuery()) {
@@ -145,17 +166,25 @@ public class ProductRepository {
                 if (!rs.getString("request").equals(request)) {
                     throw new ConflictException("Idempotency key '" + key + "' was already used with a different request");
                 }
+                productId = rs.getObject("product_id", UUID.class);
+            }
+        }
+        try (PreparedStatement statement = connection.prepareStatement("SELECT * FROM products WHERE id = ?")) {
+            statement.setObject(1, productId);
+            try (ResultSet rs = statement.executeQuery()) {
+                rs.next();
                 return Optional.of(mapRow(rs));
             }
         }
     }
 
     private Product insertProduct(Connection connection, NewProduct p) throws SQLException {
-        Product product = new Product(UUID.randomUUID().toString(), p.name(), p.description(),
+        UUID id = UUID.randomUUID();
+        Product product = new Product(id.toString(), p.name(), p.description(),
                 p.category(), p.priceCents(), p.stock());
         String sql = "INSERT INTO products (id, name, description, category, price_cents, stock) VALUES (?, ?, ?, ?, ?, ?)";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, product.id());
+            statement.setObject(1, id);
             statement.setString(2, product.name());
             statement.setString(3, product.description());
             statement.setString(4, product.category());
@@ -171,8 +200,16 @@ public class ProductRepository {
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, key);
             statement.setString(2, request);
-            statement.setString(3, productId);
+            statement.setObject(3, UUID.fromString(productId));
             statement.executeUpdate();
+        }
+    }
+
+    private static Optional<UUID> parseUuid(String value) {
+        try {
+            return Optional.of(UUID.fromString(value));
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
         }
     }
 

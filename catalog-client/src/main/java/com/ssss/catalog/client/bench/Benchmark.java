@@ -18,7 +18,7 @@ import java.util.Random;
 import java.util.function.Consumer;
 
 public class Benchmark {
-    private static final List<String> CATEGORIES = List.of("electronics", "books", "clothing", "home", "sports", "toys");
+    private static final List<String> CATEGORIES = List.of("cat_00", "cat_01", "cat_02", "cat_03", "cat_04", "cat_05");
 
     private final String host;
     private final int grpcPort;

@@ -1,0 +1,30 @@
+Timing is on.
+=== Retention without partitions: delete keys older than 7 days ===
+ rows_to_delete 
+----------------
+        1533224
+(1 row)
+
+Time: 173.870 ms
+ size_before 
+-------------
+ 356 MB
+(1 row)
+
+Time: 0.576 ms
+DELETE 1533224
+Time: 1095.773 ms (00:01.096)
+ size_after_delete 
+-------------------
+ 356 MB
+(1 row)
+
+Time: 0.305 ms
+VACUUM
+Time: 1527.524 ms (00:01.528)
+ size_after_vacuum 
+-------------------
+ 356 MB
+(1 row)
+
+Time: 0.566 ms

@@ -6,13 +6,58 @@ services:
       POSTGRES_DB: catalog
       POSTGRES_USER: catalog
       POSTGRES_PASSWORD: catalog
+      SEED_PRODUCTS: ${SEED_PRODUCTS:-2000000}
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro
     ports:
       - "5433:5432"
+    cpus: "2" # as if the DB had its own small machine, so load on it is visible
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U catalog -d catalog"]
+      # -h 127.0.0.1: during seeding postgres listens only on the unix socket, so it is not "ready" yet
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U catalog -d catalog"]
       interval: 2s
       timeout: 3s
-      retries: 15
+      retries: 300
+
+  postgres-replica:
+    image: postgres:16-alpine
+    container_name: catalog-postgres-replica
+    user: postgres
+    entrypoint: ["sh", "/replica/start.sh"]
+    volumes:
+      - ./db/replica:/replica:ro
+    ports:
+      - "5434:5432"
+    cpus: "2" # its own "machine", same size as the primary
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U catalog -d catalog"]
+      interval: 2s
+      timeout: 3s
+      retries: 150
+
+  # connection pooler in front of the primary: many client connections -> few real postgres connections
+  pgbouncer:
+    image: edoburu/pgbouncer:latest # PgBouncer 1.26
+    container_name: catalog-pgbouncer
+    environment:
+      DB_HOST: postgres
+      DB_NAME: catalog
+      DB_USER: catalog
+      DB_PASSWORD: catalog
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction          # a server connection is given to a client only for one transaction
+      DEFAULT_POOL_SIZE: 20           # max real connections to postgres
+      MAX_CLIENT_CONN: 1000           # clients (app connections) it accepts
+      MAX_PREPARED_STATEMENTS: 200    # lets JDBC prepared statements work in transaction mode
+      IGNORE_STARTUP_PARAMETERS: extra_float_digits # sent by the JDBC driver
+    ports:
+      - "6432:5432"
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   redis:
     image: redis:7-alpine
@@ -29,18 +74,25 @@ services:
     build: ./catalog-server
     container_name: catalog-server
     environment:
-      DB_URL: jdbc:postgresql://postgres:5432/catalog
+      # DB_URL=jdbc:postgresql://pgbouncer:5432/catalog to write through PgBouncer
+      DB_URL: ${DB_URL:-jdbc:postgresql://postgres:5432/catalog}
+      # reads go to the replica; set DB_READ_URL= (empty) to read from the primary
+      DB_READ_URL: ${DB_READ_URL-jdbc:postgresql://postgres-replica:5432/catalog}
       DB_USER: catalog
       DB_PASSWORD: catalog
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      SEED_PRODUCTS: 1000
       CHAOS_ENABLED: "true"
+      CACHE_ENABLED: ${CACHE_ENABLED:-true}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-20}
+      HTTP_THREADS: ${HTTP_THREADS:-32}
     ports:
       - "9090:9090"
       - "8080:8080"
     depends_on:
       postgres:
+        condition: service_healthy
+      postgres-replica:
         condition: service_healthy
       redis:
         condition: service_healthy

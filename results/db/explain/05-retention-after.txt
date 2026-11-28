@@ -1,0 +1,25 @@
+=== Retention with day partitions: server drops partitions older than 7 days on start ===
+Dropped partition idempotency_keys_20261029 in 20.5 ms
+Dropped partition idempotency_keys_20261030 in 12.1 ms
+Dropped partition idempotency_keys_20261031 in 10.5 ms
+Dropped partition idempotency_keys_20261101 in 11.9 ms
+Dropped partition idempotency_keys_20261102 in 6.3 ms
+Dropped partition idempotency_keys_20261103 in 17.5 ms
+Dropped partition idempotency_keys_20261104 in 6.7 ms
+Dropped partition idempotency_keys_20261105 in 6.3 ms
+Dropped partition idempotency_keys_20261106 in 6.7 ms
+Dropped partition idempotency_keys_20261107 in 6.8 ms
+Dropped partition idempotency_keys_20261108 in 5.7 ms
+Dropped partition idempotency_keys_20261109 in 6.7 ms
+Dropped partition idempotency_keys_20261110 in 8.1 ms
+Dropped partition idempotency_keys_20261111 in 6.3 ms
+Dropped partition idempotency_keys_20261112 in 7.7 ms
+Dropped partition idempotency_keys_20261113 in 5.6 ms
+Dropped partition idempotency_keys_20261114 in 6.2 ms
+Dropped partition idempotency_keys_20261115 in 6.1 ms
+Dropped partition idempotency_keys_20261116 in 6.5 ms
+Dropped partition idempotency_keys_20261117 in 6.0 ms
+Dropped partition idempotency_keys_20261118 in 5.7 ms
+Dropped partition idempotency_keys_20261119 in 6.1 ms
+Dropped partition idempotency_keys_20261120 in 7.1 ms
+total: 23 partitions, 189.1 ms

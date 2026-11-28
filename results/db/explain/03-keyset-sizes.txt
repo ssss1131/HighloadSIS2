@@ -1,0 +1,11 @@
+=== Table and index sizes ===
+             name              |  size  
+-------------------------------+--------
+ products                      | 354 MB
+ idempotency_keys              | 236 MB
+ idx_products_category_name_id | 171 MB
+ idempotency_keys_pkey         | 153 MB
+ idx_products_name_id          | 153 MB
+ products_pkey                 | 151 MB
+(6 rows)
+

@@ -5,6 +5,8 @@ import com.ssss.catalog.server.exception.UnavailableException;
 import com.ssss.catalog.server.exception.ValidationException;
 import com.ssss.catalog.server.model.NewProduct;
 import com.ssss.catalog.server.model.Product;
+import com.ssss.catalog.server.model.ProductPage;
+import com.ssss.catalog.server.repository.PageToken;
 import com.ssss.catalog.server.repository.ProductCache;
 import com.ssss.catalog.server.repository.ProductRepository;
 
@@ -33,15 +35,22 @@ public class CatalogService {
         if (cached.isPresent()) {
             return cached.get();
         }
+        // replica first; if the product is not there (e.g. created a few ms ago and not replicated yet), ask the primary
         Product product = repository.findById(id)
+                .or(() -> repository.findByIdOnPrimary(id))
                 .orElseThrow(() -> new NotFoundException("Product " + id + " not found"));
         cache.put(product);
         return product;
     }
 
-    public List<Product> listProducts(String category, int page, int pageSize) {
+    public ProductPage listProducts(String category, int page, int pageSize, String pageToken) {
         int size = pageSize <= 0 ? DEFAULT_PAGE_SIZE : Math.min(pageSize, MAX_PAGE_SIZE);
-        return repository.findByCategory(category == null ? "" : category, Math.max(page, 0), size);
+        String c = category == null ? "" : category;
+        List<Product> products = pageToken == null || pageToken.isEmpty()
+                ? repository.findByCategory(c, Math.max(page, 0), size)
+                : repository.findByCategoryAfter(c, PageToken.parse(pageToken), size);
+        String next = products.size() == size ? PageToken.of(products.get(size - 1)) : "";
+        return new ProductPage(products, next);
     }
 
     public Product createProduct(String idempotencyKey, NewProduct newProduct, SimulatedFault fault) {
