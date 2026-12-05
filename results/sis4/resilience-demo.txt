@@ -1,0 +1,14 @@
+=== Redis stopped: GET /api/products/{id}, 15 requests (http code : seconds) ===
+200:0.510 200:1.015 200:1.009 200:1.018 200:1.010 200:0.006 200:0.005 200:0.005 200:0.005 200:0.005 200:0.007 200:0.005 200:0.005 200:0.005 200:0.005
+"cache":{"productHits":0,"productMisses":15,"circuitBreaker":"OPEN"}
+-> first 5 requests wait for the Redis timeout (500 ms per call, get + put), after 10 failed calls
+   the circuit breaker opens and requests skip Redis and go straight to Postgres (~5 ms). No errors.
+
+=== Kafka stopped: POST /api/products, 15 requests ===
+201:0.008 201:0.007 201:0.007 201:0.008 201:0.007 201:0.007 201:0.007 201:0.007 201:0.007 201:0.007 201:0.007 201:0.007 201:0.007 201:0.006 201:0.006
+"kafkaProducer":{"published":1,"failed":15,"circuitBreaker":"OPEN"}
+-> products are still created; events are lost (cached list pages live until their 30 s TTL).
+
+Server log:
+Circuit breaker 'redis': State transition from CLOSED to OPEN
+Circuit breaker 'kafka': State transition from CLOSED to OPEN

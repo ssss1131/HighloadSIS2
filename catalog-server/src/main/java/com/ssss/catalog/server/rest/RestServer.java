@@ -21,6 +21,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
 public class RestServer {
     private static final String IDEMPOTENCY_KEY_HEADER = "Idempotency-Key";
@@ -32,7 +34,8 @@ public class RestServer {
     private final CatalogService catalogService;
     private final ObjectMapper mapper = new ObjectMapper();
 
-    public RestServer(int port, int threads, CatalogService catalogService) throws IOException {
+    public RestServer(int port, int threads, CatalogService catalogService,
+                      BooleanSupplier ready, Supplier<Map<String, Object>> stats) throws IOException {
         this.catalogService = catalogService;
         this.executor = Executors.newFixedThreadPool(threads);
         // without TCP_NODELAY small responses get +40-50 ms (Nagle + delayed ACK)
@@ -40,6 +43,12 @@ public class RestServer {
         this.server = HttpServer.create(new InetSocketAddress(port), 0);
         this.server.setExecutor(executor);
         this.server.createContext(PATH, this::handle);
+        // Kubernetes probes: liveness = the process works, readiness = it can serve requests (DB reachable)
+        this.server.createContext("/health/live", ex -> respond(ex, 200, Map.of("status", "UP")));
+        this.server.createContext("/health/ready", ex -> respond(ex, ready.getAsBoolean() ? 200 : 503,
+                Map.of("status", ready.getAsBoolean() ? "UP" : "DOWN")));
+        // cache hit/miss, circuit breaker states, Kafka counters - used in the SIS #4 load test
+        this.server.createContext("/stats", ex -> respond(ex, 200, stats.get()));
     }
 
     public void start() {
@@ -89,6 +98,14 @@ public class RestServer {
             sendJson(exchange, 503, Map.of("error", e.getMessage()));
         } catch (Exception e) {
             sendJson(exchange, 500, Map.of("error", "Internal error: " + e.getMessage()));
+        } finally {
+            exchange.close();
+        }
+    }
+
+    private void respond(HttpExchange exchange, int status, Object body) throws IOException {
+        try {
+            sendJson(exchange, status, body);
         } finally {
             exchange.close();
         }

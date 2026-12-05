@@ -28,6 +28,15 @@ public class ProductRepository {
         this.readDataSource = readDataSource;
     }
 
+    /** For the Kubernetes readiness probe: can we reach the primary DB? */
+    public boolean ping() {
+        try (Connection connection = dataSource.getConnection()) {
+            return connection.isValid(1);
+        } catch (SQLException e) {
+            return false;
+        }
+    }
+
     public Optional<Product> findById(String id) {
         return findById(id, readDataSource);
     }
