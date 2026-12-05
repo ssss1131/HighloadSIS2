@@ -56,7 +56,7 @@ public class RestServer {
     }
 
     public void stop() {
-        server.stop(0);
+        server.stop(3); // graceful: up to 3 s for requests that are still running
         executor.shutdownNow();
     }
 
