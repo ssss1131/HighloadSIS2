@@ -1,0 +1,368 @@
+=== 12:09:33
+catalog-server   Deployment/catalog-server   cpu: 2%/60%   1     6     1     25m
+catalog-server-556f9d49f4-klklg   5m    157Mi   
+kafka-6f48c995d5-qr77t            10m   697Mi   
+postgres-56fcbdf848-67tn7         4m    558Mi   
+redis-84c7788675-2xxzt            4m    5Mi     
+=== 12:09:44
+catalog-server   Deployment/catalog-server   cpu: 2%/60%   1     6     1     25m
+catalog-server-556f9d49f4-klklg   246m   166Mi   
+kafka-6f48c995d5-qr77t            49m    698Mi   
+postgres-56fcbdf848-67tn7         70m    558Mi   
+redis-84c7788675-2xxzt            44m    10Mi    
+=== 12:09:54
+catalog-server   Deployment/catalog-server   cpu: 2%/60%   1     6     1     25m
+catalog-server-556f9d49f4-klklg   763m   166Mi   
+kafka-6f48c995d5-qr77t            136m   700Mi   
+postgres-56fcbdf848-67tn7         203m   560Mi   
+redis-84c7788675-2xxzt            132m   17Mi    
+=== 12:10:05
+catalog-server   Deployment/catalog-server   cpu: 2%/60%   1     6     1     25m
+catalog-server-556f9d49f4-klklg   763m   166Mi   
+kafka-6f48c995d5-qr77t            136m   700Mi   
+postgres-56fcbdf848-67tn7         203m   560Mi   
+redis-84c7788675-2xxzt            132m   17Mi    
+=== 12:10:16
+catalog-server   Deployment/catalog-server   cpu: 308%/60%   1     6     1     26m
+catalog-server-556f9d49f4-klklg   770m   165Mi   
+kafka-6f48c995d5-qr77t            137m   701Mi   
+postgres-56fcbdf848-67tn7         205m   563Mi   
+redis-84c7788675-2xxzt            132m   23Mi    
+=== 12:10:27
+catalog-server   Deployment/catalog-server   cpu: 308%/60%   1     6     1     26m
+catalog-server-556f9d49f4-7chrg   600m   126Mi   
+catalog-server-556f9d49f4-klklg   660m   166Mi   
+catalog-server-556f9d49f4-l2wxj   704m   135Mi   
+catalog-server-556f9d49f4-pmsgm   678m   130Mi   
+catalog-server-556f9d49f4-rlfpz   678m   131Mi   
+kafka-6f48c995d5-qr77t            152m   700Mi   
+postgres-56fcbdf848-67tn7         240m   638Mi   
+redis-84c7788675-2xxzt            123m   24Mi    
+=== 12:10:38
+catalog-server   Deployment/catalog-server   cpu: 308%/60%   1     6     1     26m
+catalog-server-556f9d49f4-7chrg   571m   142Mi   
+catalog-server-556f9d49f4-klklg   165m   166Mi   
+catalog-server-556f9d49f4-l2wxj   458m   145Mi   
+catalog-server-556f9d49f4-pmsgm   480m   139Mi   
+catalog-server-556f9d49f4-rlfpz   482m   142Mi   
+kafka-6f48c995d5-qr77t            181m   701Mi   
+postgres-56fcbdf848-67tn7         197m   651Mi   
+redis-84c7788675-2xxzt            117m   24Mi    
+=== 12:10:50
+catalog-server   Deployment/catalog-server   cpu: 308%/60%   1     6     1     26m
+catalog-server-556f9d49f4-7chrg   571m   142Mi   
+catalog-server-556f9d49f4-klklg   165m   166Mi   
+catalog-server-556f9d49f4-l2wxj   458m   145Mi   
+catalog-server-556f9d49f4-pmsgm   480m   139Mi   
+catalog-server-556f9d49f4-rlfpz   482m   142Mi   
+kafka-6f48c995d5-qr77t            181m   701Mi   
+postgres-56fcbdf848-67tn7         197m   651Mi   
+redis-84c7788675-2xxzt            117m   24Mi    
+=== 12:11:01
+catalog-server   Deployment/catalog-server   cpu: 308%/60%   1     6     1     26m
+catalog-server-556f9d49f4-7chrg   415m   145Mi   
+catalog-server-556f9d49f4-klklg   185m   167Mi   
+catalog-server-556f9d49f4-l2wxj   508m   158Mi   
+catalog-server-556f9d49f4-pmsgm   461m   144Mi   
+catalog-server-556f9d49f4-rlfpz   479m   145Mi   
+kafka-6f48c995d5-qr77t            208m   702Mi   
+postgres-56fcbdf848-67tn7         220m   654Mi   
+redis-84c7788675-2xxzt            141m   23Mi    
+=== 12:11:12
+catalog-server   Deployment/catalog-server   cpu: 238%/60%   1     6     5     27m
+catalog-server-556f9d49f4-7chrg   688m   154Mi   
+catalog-server-556f9d49f4-klklg   306m   168Mi   
+catalog-server-556f9d49f4-l2wxj   650m   153Mi   
+catalog-server-556f9d49f4-pmsgm   661m   153Mi   
+catalog-server-556f9d49f4-rlfpz   682m   151Mi   
+kafka-6f48c995d5-qr77t            329m   704Mi   
+postgres-56fcbdf848-67tn7         350m   661Mi   
+redis-84c7788675-2xxzt            211m   25Mi    
+=== 12:11:24
+catalog-server   Deployment/catalog-server   cpu: 238%/60%   1     6     5     27m
+catalog-server-556f9d49f4-7chrg   291m   156Mi   
+catalog-server-556f9d49f4-klklg   185m   167Mi   
+catalog-server-556f9d49f4-l2wxj   293m   155Mi   
+catalog-server-556f9d49f4-pj76x   791m   140Mi   
+catalog-server-556f9d49f4-pmsgm   322m   152Mi   
+catalog-server-556f9d49f4-rlfpz   320m   151Mi   
+kafka-6f48c995d5-qr77t            201m   705Mi   
+postgres-56fcbdf848-67tn7         228m   687Mi   
+redis-84c7788675-2xxzt            137m   28Mi    
+=== 12:11:35
+catalog-server   Deployment/catalog-server   cpu: 238%/60%   1     6     5     27m
+catalog-server-556f9d49f4-7chrg   291m   156Mi   
+catalog-server-556f9d49f4-klklg   185m   167Mi   
+catalog-server-556f9d49f4-l2wxj   293m   155Mi   
+catalog-server-556f9d49f4-pj76x   791m   140Mi   
+catalog-server-556f9d49f4-pmsgm   322m   152Mi   
+catalog-server-556f9d49f4-rlfpz   320m   151Mi   
+kafka-6f48c995d5-qr77t            201m   705Mi   
+postgres-56fcbdf848-67tn7         228m   687Mi   
+redis-84c7788675-2xxzt            137m   28Mi    
+=== 12:11:46
+catalog-server   Deployment/catalog-server   cpu: 238%/60%   1     6     5     27m
+catalog-server-556f9d49f4-7chrg   249m   157Mi   
+catalog-server-556f9d49f4-klklg   216m   167Mi   
+catalog-server-556f9d49f4-l2wxj   267m   156Mi   
+catalog-server-556f9d49f4-pj76x   656m   147Mi   
+catalog-server-556f9d49f4-pmsgm   268m   153Mi   
+catalog-server-556f9d49f4-rlfpz   391m   151Mi   
+kafka-6f48c995d5-qr77t            261m   704Mi   
+postgres-56fcbdf848-67tn7         284m   691Mi   
+redis-84c7788675-2xxzt            184m   29Mi    
+=== 12:11:57
+catalog-server   Deployment/catalog-server   cpu: 238%/60%   1     6     5     27m
+catalog-server-556f9d49f4-7chrg   255m   156Mi   
+catalog-server-556f9d49f4-klklg   199m   168Mi   
+catalog-server-556f9d49f4-l2wxj   299m   157Mi   
+catalog-server-556f9d49f4-pj76x   507m   161Mi   
+catalog-server-556f9d49f4-pmsgm   270m   155Mi   
+catalog-server-556f9d49f4-rlfpz   308m   152Mi   
+kafka-6f48c995d5-qr77t            262m   717Mi   
+postgres-56fcbdf848-67tn7         256m   694Mi   
+redis-84c7788675-2xxzt            175m   28Mi    
+=== 12:12:09
+catalog-server   Deployment/catalog-server   cpu: 238%/60%   1     6     5     27m
+catalog-server-556f9d49f4-7chrg   372m   156Mi   
+catalog-server-556f9d49f4-klklg   199m   167Mi   
+catalog-server-556f9d49f4-l2wxj   263m   158Mi   
+catalog-server-556f9d49f4-pj76x   331m   155Mi   
+catalog-server-556f9d49f4-pmsgm   251m   158Mi   
+catalog-server-556f9d49f4-rlfpz   342m   155Mi   
+kafka-6f48c995d5-qr77t            243m   711Mi   
+postgres-56fcbdf848-67tn7         262m   695Mi   
+redis-84c7788675-2xxzt            168m   29Mi    
+=== 12:12:20
+catalog-server   Deployment/catalog-server   cpu: 117%/60%   1     6     6     28m
+catalog-server-556f9d49f4-7chrg   372m   156Mi   
+catalog-server-556f9d49f4-klklg   199m   167Mi   
+catalog-server-556f9d49f4-l2wxj   263m   158Mi   
+catalog-server-556f9d49f4-pj76x   331m   155Mi   
+catalog-server-556f9d49f4-pmsgm   251m   158Mi   
+catalog-server-556f9d49f4-rlfpz   342m   155Mi   
+kafka-6f48c995d5-qr77t            243m   711Mi   
+postgres-56fcbdf848-67tn7         262m   695Mi   
+redis-84c7788675-2xxzt            168m   29Mi    
+=== 12:12:31
+catalog-server   Deployment/catalog-server   cpu: 117%/60%   1     6     6     28m
+catalog-server-556f9d49f4-7chrg   212m   157Mi   
+catalog-server-556f9d49f4-klklg   165m   168Mi   
+catalog-server-556f9d49f4-l2wxj   182m   157Mi   
+catalog-server-556f9d49f4-pj76x   259m   159Mi   
+catalog-server-556f9d49f4-pmsgm   202m   154Mi   
+catalog-server-556f9d49f4-rlfpz   215m   156Mi   
+kafka-6f48c995d5-qr77t            202m   710Mi   
+postgres-56fcbdf848-67tn7         190m   695Mi   
+redis-84c7788675-2xxzt            145m   29Mi    
+=== 12:12:43
+catalog-server   Deployment/catalog-server   cpu: 117%/60%   1     6     6     28m
+catalog-server-556f9d49f4-7chrg   287m   157Mi   
+catalog-server-556f9d49f4-klklg   253m   168Mi   
+catalog-server-556f9d49f4-l2wxj   238m   160Mi   
+catalog-server-556f9d49f4-pj76x   388m   161Mi   
+catalog-server-556f9d49f4-pmsgm   274m   153Mi   
+catalog-server-556f9d49f4-rlfpz   281m   157Mi   
+kafka-6f48c995d5-qr77t            295m   710Mi   
+postgres-56fcbdf848-67tn7         290m   697Mi   
+redis-84c7788675-2xxzt            191m   28Mi    
+=== 12:12:54
+catalog-server   Deployment/catalog-server   cpu: 117%/60%   1     6     6     28m
+catalog-server-556f9d49f4-7chrg   220m   157Mi   
+catalog-server-556f9d49f4-klklg   206m   169Mi   
+catalog-server-556f9d49f4-l2wxj   214m   161Mi   
+catalog-server-556f9d49f4-pj76x   260m   160Mi   
+catalog-server-556f9d49f4-pmsgm   212m   154Mi   
+catalog-server-556f9d49f4-rlfpz   228m   156Mi   
+kafka-6f48c995d5-qr77t            232m   711Mi   
+postgres-56fcbdf848-67tn7         267m   698Mi   
+redis-84c7788675-2xxzt            165m   29Mi    
+=== 12:13:05
+catalog-server   Deployment/catalog-server   cpu: 117%/60%   1     6     6     28m
+catalog-server-556f9d49f4-7chrg   220m   157Mi   
+catalog-server-556f9d49f4-klklg   206m   169Mi   
+catalog-server-556f9d49f4-l2wxj   214m   161Mi   
+catalog-server-556f9d49f4-pj76x   260m   160Mi   
+catalog-server-556f9d49f4-pmsgm   212m   154Mi   
+catalog-server-556f9d49f4-rlfpz   228m   156Mi   
+kafka-6f48c995d5-qr77t            232m   711Mi   
+postgres-56fcbdf848-67tn7         267m   698Mi   
+redis-84c7788675-2xxzt            165m   29Mi    
+=== 12:13:17
+catalog-server   Deployment/catalog-server   cpu: 108%/60%   1     6     6     29m
+catalog-server-556f9d49f4-7chrg   258m   160Mi   
+catalog-server-556f9d49f4-klklg   245m   169Mi   
+catalog-server-556f9d49f4-l2wxj   231m   160Mi   
+catalog-server-556f9d49f4-pj76x   378m   161Mi   
+catalog-server-556f9d49f4-pmsgm   270m   154Mi   
+catalog-server-556f9d49f4-rlfpz   242m   156Mi   
+kafka-6f48c995d5-qr77t            289m   712Mi   
+postgres-56fcbdf848-67tn7         288m   699Mi   
+redis-84c7788675-2xxzt            197m   29Mi    
+=== 12:13:29
+catalog-server   Deployment/catalog-server   cpu: 108%/60%   1     6     6     29m
+catalog-server-556f9d49f4-7chrg   113m   160Mi   
+catalog-server-556f9d49f4-klklg   95m    168Mi   
+catalog-server-556f9d49f4-l2wxj   91m    161Mi   
+catalog-server-556f9d49f4-pj76x   110m   160Mi   
+catalog-server-556f9d49f4-pmsgm   134m   154Mi   
+catalog-server-556f9d49f4-rlfpz   120m   157Mi   
+kafka-6f48c995d5-qr77t            139m   712Mi   
+postgres-56fcbdf848-67tn7         131m   699Mi   
+redis-84c7788675-2xxzt            98m    28Mi    
+=== 12:13:40
+catalog-server   Deployment/catalog-server   cpu: 108%/60%   1     6     6     29m
+catalog-server-556f9d49f4-7chrg   217m   158Mi   
+catalog-server-556f9d49f4-klklg   134m   169Mi   
+catalog-server-556f9d49f4-l2wxj   174m   157Mi   
+catalog-server-556f9d49f4-pj76x   199m   162Mi   
+catalog-server-556f9d49f4-pmsgm   207m   154Mi   
+catalog-server-556f9d49f4-rlfpz   206m   155Mi   
+kafka-6f48c995d5-qr77t            196m   712Mi   
+postgres-56fcbdf848-67tn7         191m   698Mi   
+redis-84c7788675-2xxzt            135m   27Mi    
+=== 12:13:52
+catalog-server   Deployment/catalog-server   cpu: 108%/60%   1     6     6     29m
+catalog-server-556f9d49f4-7chrg   217m   158Mi   
+catalog-server-556f9d49f4-klklg   134m   169Mi   
+catalog-server-556f9d49f4-l2wxj   174m   157Mi   
+catalog-server-556f9d49f4-pj76x   199m   162Mi   
+catalog-server-556f9d49f4-pmsgm   207m   154Mi   
+catalog-server-556f9d49f4-rlfpz   206m   155Mi   
+kafka-6f48c995d5-qr77t            196m   712Mi   
+postgres-56fcbdf848-67tn7         191m   698Mi   
+redis-84c7788675-2xxzt            135m   27Mi    
+=== 12:14:03
+catalog-server   Deployment/catalog-server   cpu: 108%/60%   1     6     6     29m
+catalog-server-556f9d49f4-7chrg   448m   158Mi   
+catalog-server-556f9d49f4-klklg   364m   168Mi   
+catalog-server-556f9d49f4-l2wxj   394m   157Mi   
+catalog-server-556f9d49f4-pj76x   450m   159Mi   
+catalog-server-556f9d49f4-pmsgm   390m   154Mi   
+catalog-server-556f9d49f4-rlfpz   494m   157Mi   
+kafka-6f48c995d5-qr77t            390m   711Mi   
+postgres-56fcbdf848-67tn7         484m   699Mi   
+redis-84c7788675-2xxzt            292m   28Mi    
+=== 12:14:14
+catalog-server   Deployment/catalog-server   cpu: 53%/60%   1     6     6     30m
+catalog-server-556f9d49f4-7chrg   110m   158Mi   
+catalog-server-556f9d49f4-klklg   127m   169Mi   
+catalog-server-556f9d49f4-l2wxj   146m   158Mi   
+catalog-server-556f9d49f4-pj76x   151m   159Mi   
+catalog-server-556f9d49f4-pmsgm   136m   154Mi   
+catalog-server-556f9d49f4-rlfpz   126m   156Mi   
+kafka-6f48c995d5-qr77t            153m   712Mi   
+postgres-56fcbdf848-67tn7         142m   700Mi   
+redis-84c7788675-2xxzt            113m   27Mi    
+=== 12:14:25
+catalog-server   Deployment/catalog-server   cpu: 53%/60%   1     6     6     30m
+catalog-server-556f9d49f4-7chrg   180m   159Mi   
+catalog-server-556f9d49f4-klklg   130m   168Mi   
+catalog-server-556f9d49f4-l2wxj   170m   161Mi   
+catalog-server-556f9d49f4-pj76x   153m   159Mi   
+catalog-server-556f9d49f4-pmsgm   172m   155Mi   
+catalog-server-556f9d49f4-rlfpz   154m   155Mi   
+kafka-6f48c995d5-qr77t            185m   713Mi   
+postgres-56fcbdf848-67tn7         191m   715Mi   
+redis-84c7788675-2xxzt            128m   27Mi    
+=== 12:14:36
+catalog-server   Deployment/catalog-server   cpu: 53%/60%   1     6     6     30m
+catalog-server-556f9d49f4-7chrg   180m   159Mi   
+catalog-server-556f9d49f4-klklg   130m   168Mi   
+catalog-server-556f9d49f4-l2wxj   170m   161Mi   
+catalog-server-556f9d49f4-pj76x   153m   159Mi   
+catalog-server-556f9d49f4-pmsgm   172m   155Mi   
+catalog-server-556f9d49f4-rlfpz   154m   155Mi   
+kafka-6f48c995d5-qr77t            185m   713Mi   
+postgres-56fcbdf848-67tn7         191m   715Mi   
+redis-84c7788675-2xxzt            128m   27Mi    
+=== 12:14:47
+catalog-server   Deployment/catalog-server   cpu: 53%/60%   1     6     6     30m
+catalog-server-556f9d49f4-7chrg   377m   162Mi   
+catalog-server-556f9d49f4-klklg   281m   169Mi   
+catalog-server-556f9d49f4-l2wxj   295m   161Mi   
+catalog-server-556f9d49f4-pj76x   397m   158Mi   
+catalog-server-556f9d49f4-pmsgm   356m   163Mi   
+catalog-server-556f9d49f4-rlfpz   401m   164Mi   
+kafka-6f48c995d5-qr77t            319m   713Mi   
+postgres-56fcbdf848-67tn7         369m   716Mi   
+redis-84c7788675-2xxzt            222m   27Mi    
+=== 12:14:58
+catalog-server   Deployment/catalog-server   cpu: 53%/60%   1     6     6     30m
+catalog-server-556f9d49f4-7chrg   286m   162Mi   
+catalog-server-556f9d49f4-klklg   213m   169Mi   
+catalog-server-556f9d49f4-l2wxj   291m   161Mi   
+catalog-server-556f9d49f4-pj76x   280m   158Mi   
+catalog-server-556f9d49f4-pmsgm   317m   162Mi   
+catalog-server-556f9d49f4-rlfpz   304m   163Mi   
+kafka-6f48c995d5-qr77t            272m   714Mi   
+postgres-56fcbdf848-67tn7         393m   711Mi   
+redis-84c7788675-2xxzt            200m   27Mi    
+=== 12:15:11
+catalog-server   Deployment/catalog-server   cpu: 53%/60%   1     6     6     31m
+catalog-server-556f9d49f4-7chrg   60m    164Mi   
+catalog-server-556f9d49f4-klklg   57m    169Mi   
+catalog-server-556f9d49f4-l2wxj   104m   162Mi   
+catalog-server-556f9d49f4-pj76x   99m    160Mi   
+catalog-server-556f9d49f4-pmsgm   81m    162Mi   
+catalog-server-556f9d49f4-rlfpz   73m    163Mi   
+kafka-6f48c995d5-qr77t            86m    713Mi   
+postgres-56fcbdf848-67tn7         89m    713Mi   
+redis-84c7788675-2xxzt            63m    27Mi    
+=== 12:15:24
+catalog-server   Deployment/catalog-server   cpu: 31%/60%   1     6     6     31m
+catalog-server-556f9d49f4-klklg   137m   168Mi   
+catalog-server-556f9d49f4-l2wxj   108m   161Mi   
+catalog-server-556f9d49f4-pmsgm   133m   163Mi   
+catalog-server-556f9d49f4-rlfpz   117m   163Mi   
+kafka-6f48c995d5-qr77t            117m   713Mi   
+postgres-56fcbdf848-67tn7         164m   659Mi   
+redis-84c7788675-2xxzt            79m    26Mi    
+=== 12:15:35
+catalog-server   Deployment/catalog-server   cpu: 31%/60%   1     6     6     31m
+catalog-server-556f9d49f4-klklg   137m   168Mi   
+catalog-server-556f9d49f4-l2wxj   108m   161Mi   
+catalog-server-556f9d49f4-pmsgm   133m   163Mi   
+catalog-server-556f9d49f4-rlfpz   117m   163Mi   
+kafka-6f48c995d5-qr77t            117m   713Mi   
+postgres-56fcbdf848-67tn7         164m   659Mi   
+redis-84c7788675-2xxzt            79m    26Mi    
+=== 12:15:46
+catalog-server   Deployment/catalog-server   cpu: 31%/60%   1     6     6     31m
+catalog-server-556f9d49f4-klklg   8m    169Mi   
+catalog-server-556f9d49f4-l2wxj   17m   161Mi   
+catalog-server-556f9d49f4-pmsgm   24m   163Mi   
+catalog-server-556f9d49f4-rlfpz   25m   164Mi   
+kafka-6f48c995d5-qr77t            25m   714Mi   
+postgres-56fcbdf848-67tn7         11m   659Mi   
+redis-84c7788675-2xxzt            10m   19Mi    
+=== 12:15:56
+catalog-server   Deployment/catalog-server   cpu: 31%/60%   1     6     6     31m
+catalog-server-556f9d49f4-klklg   4m    169Mi   
+catalog-server-556f9d49f4-l2wxj   5m    161Mi   
+catalog-server-556f9d49f4-pmsgm   5m    163Mi   
+catalog-server-556f9d49f4-rlfpz   9m    164Mi   
+kafka-6f48c995d5-qr77t            24m   712Mi   
+postgres-56fcbdf848-67tn7         7m    659Mi   
+redis-84c7788675-2xxzt            5m    16Mi    
+=== 12:16:07
+catalog-server   Deployment/catalog-server   cpu: 31%/60%   1     6     6     31m
+catalog-server-556f9d49f4-klklg   4m    169Mi   
+catalog-server-556f9d49f4-l2wxj   5m    161Mi   
+catalog-server-556f9d49f4-pmsgm   5m    163Mi   
+catalog-server-556f9d49f4-rlfpz   9m    164Mi   
+kafka-6f48c995d5-qr77t            24m   712Mi   
+postgres-56fcbdf848-67tn7         7m    659Mi   
+redis-84c7788675-2xxzt            5m    16Mi    
+=== 12:16:18
+catalog-server   Deployment/catalog-server   cpu: 3%/60%   1     6     4     32m
+catalog-server-556f9d49f4-klklg   5m    169Mi   
+kafka-6f48c995d5-qr77t            19m   713Mi   
+postgres-56fcbdf848-67tn7         6m    659Mi   
+redis-84c7788675-2xxzt            5m    7Mi     
+=== 12:16:29
+catalog-server   Deployment/catalog-server   cpu: 3%/60%   1     6     4     32m
+catalog-server-556f9d49f4-klklg   6m    169Mi   
+kafka-6f48c995d5-qr77t            17m   713Mi   
+postgres-56fcbdf848-67tn7         25m   592Mi   
+redis-84c7788675-2xxzt            4m    7Mi     

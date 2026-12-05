@@ -1,10 +1,13 @@
-# SIS #2 / SIS #3 – Catalog Service over gRPC + PostgreSQL tuning
+# SIS #2–#4 – Catalog Service: gRPC, PostgreSQL tuning, scale-out
 
 This is the Product Catalog service from SIS #1, implemented in Java with **gRPC**.
 
 > **SIS #3 (database tuning)** is on top of this: 2M products, indexes checked with `EXPLAIN ANALYZE`,
 > keyset pagination, partitioning, a read replica, connection pooling and PgBouncer,
 > with before/after p95/p99 for every step. Full report: **[results/db-tuning.md](results/db-tuning.md)**.
+
+> **SIS #4 (scale-out and resilience)**: list cache in Redis, Kafka events, circuit breakers + bulkhead,
+> Kubernetes with HPA (`k8s/`), load test and bottleneck analysis. Report: **[results/sis4/report.md](results/sis4/report.md)**.
 
 SIS #2 part:
 
